@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head><title>Update Ali Store</title></head>
+<body>
+    <h1 id="status">جاري تحديث الأقسام واليوزرات...</h1>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script>
+        const firebaseConfig = { 
+            apiKey: "AIzaSyDdDJkjd9WIMM4akReCzjdy6wbYkfitsvo", 
+            databaseURL: "https://ali-store-9b219-default-rtdb.firebaseio.com" 
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        const newItems = [
+            // قسم التليجرام المميز
+            {name:"تليجرام مميز (شهر)", price:"5$", cat:"tele", sold:false},
+            {name:"تليجرام مميز (6 أشهر)", price:"18$", cat:"tele", sold:false},
+            {name:"تليجرام مميز (سنة)", price:"32$", cat:"tele", sold:false},
+            // قسم أونلي فانز
+            {name:"حساب OnlyFans مشحون 50$", price:"15$", cat:"of", sold:false},
+            {name:"حساب OnlyFans مشحون 100$", price:"25$", cat:"of", sold:false}
+        ];
+
+        let count = 0;
+        newItems.forEach(item => {
+            db.ref('products').push(item).then(() => {
+                count++;
+                if(count === newItems.length) {
+                    document.getElementById('status').innerText = "✅ تمت إضافة الأقسام الجديدة للوحة التحكم!";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

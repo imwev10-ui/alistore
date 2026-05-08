@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ali Store | Modern</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --main: #00d2ff; --glass: rgba(255, 255, 255, 0.05); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background: #000; color: #fff; overflow-x: hidden; }
+        .hero-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; object-fit: cover; opacity: 0.4; }
+        .container { max-width: 900px; margin: auto; padding: 20px; min-height: 100vh; }
+        
+        /* تصميم مودرن وبسيط للاسم بدون نيون */
+        header { text-align: center; padding: 70px 0; }
+        header h1 { font-size: 45px; font-weight: 900; letter-spacing: 2px; color: #fff; text-transform: uppercase; }
+        header p { color: var(--main); opacity: 0.8; margin-top: 10px; font-weight: bold; }
+
+        .main-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin: 30px 0; }
+        .nav-card { background: var(--glass); border: 1px solid rgba(255,255,255,0.08); padding: 30px 15px; border-radius: 25px; text-align: center; cursor: pointer; transition: 0.3s; backdrop-filter: blur(15px); }
+        .nav-card:hover { background: rgba(255,255,255,0.1); border-color: var(--main); transform: translateY(-5px); }
+        .nav-card i { font-size: 30px; margin-bottom: 15px; display: block; color: var(--main); }
+
+        .page { display: none; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .item-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 18px 25px; border-radius: 20px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.05); }
+        .item-row span { font-weight: bold; font-size: 17px; }
+        .btn-buy { background: var(--main); color: #000; border: none; padding: 8px 20px; border-radius: 10px; font-weight: 900; cursor: pointer; transition: 0.3s; }
+        .btn-buy.sold { background: #222; color: #555; cursor: not-allowed; }
+
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        .modal-content { background: #0a0a0a; width: 90%; max-width: 380px; padding: 35px; border-radius: 30px; border: 1px solid #222; text-align: center; }
+        .modal-content input { width: 100%; padding: 14px; margin: 15px 0; border-radius: 12px; border: 1px solid #333; background: #000; color: #fff; text-align: center; }
+        .btn-choice { width: 100%; padding: 14px; border-radius: 12px; font-weight: 900; margin-top: 10px; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .tele-btn { background: #0088cc; color: #fff; }
+        .insta-btn { background: #e1306c; color: #fff; }
+
+        .back-btn { background: rgba(255,255,255,0.05); border: 1px solid #333; color: #fff; padding: 10px 20px; border-radius: 12px; cursor: pointer; margin-bottom: 25px; }
+    </style>
+</head>
+<body onclick="playMedia()">
+
+<video id="bgVideo" autoplay muted loop playsinline class="hero-bg"><source src="lammm.mp4" type="video/mp4"></video>
+<audio id="bgMusic" loop><source src="ponk_2.m4a" type="audio/mp4"></audio>
+
+<div class="container">
+    <div id="home" class="page active">
+        <header><h1>ALI STORE</h1><p>the best store in iraq </p></header>
+        <div class="main-grid">
+            <div class="nav-card" onclick="goToPage('insta')"><i class="fab fa-instagram"></i><span>انستقرام</span></div>
+            <div class="nav-card" onclick="goToPage('tiktok')"><i class="fab fa-tiktok"></i><span>تيك توك</span></div>
+            <div class="nav-card" onclick="goToPage('tele')"><i class="fab fa-telegram"></i><span>تليجرام</span></div>
+            <div class="nav-card" onclick="goToPage('of')"><i class="fas fa-star"></i><span>اونلي فانز</span></div>
+            <div class="nav-card" onclick="goToPage('boost')"><i class="fas fa-rocket"></i><span>الرشق</span></div>
+        </div>
+    </div>
+
+    <div id="insta" class="page"><button class="back-btn" onclick="goToPage('home')">← رجوع</button><div id="list-insta"></div></div>
+    <div id="tiktok" class="page"><button class="back-btn" onclick="goToPage('home')">← رجوع</button><div id="list-tiktok"></div></div>
+    <div id="tele" class="page"><button class="back-btn" onclick="goToPage('home')">← رجوع</button><div id="list-tele"></div></div>
+    <div id="of" class="page"><button class="back-btn" onclick="goToPage('home')">← رجوع</button><div id="list-of"></div></div>
+    <div id="boost" class="page"><button class="back-btn" onclick="goToPage('home')">← رجوع</button><div id="list-boost"></div></div>
+</div>
+
+<!-- Modal Invoice -->
+<div id="invoice-modal" class="modal">
+    <div class="modal-content">
+        <h3>تأكيد الطلب</h3>
+        <p id="inv-desc" style="color:var(--main); margin: 15px 0;"></p>
+        <input type="text" id="cust-user" placeholder="يوزرك للتواصل">
+        <button class="btn-choice tele-btn" onclick="sendOrder('تليجرام')"><i class="fab fa-telegram-plane"></i> تليجرام</button>
+        <button class="btn-choice insta-btn" onclick="sendOrder('انستقرام')"><i class="fab fa-instagram"></i> انستقرام</button>
+        <p onclick="closeInvoice()" style="color: gray; margin-top: 20px; cursor: pointer; font-size: 14px;">إلغاء</p>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+    const firebaseConfig = { apiKey: "AIzaSyDdDJkjd9WIMM4akReCzjdy6wbYkfitsvo", databaseURL: "https://ali-store-9b219-default-rtdb.firebaseio.com" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const BOT_TKN = '8786825399:AAFBFZtGRCKzVcrQxW7ouZG2O4FHqnXbysg';
+    const MY_ID = '7876241477';
+    let currentItem = {};
+
+    function goToPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    db.ref('products').on('value', (snap) => {
+        const cats = ['insta', 'tiktok', 'tele', 'of', 'boost'];
+        cats.forEach(c => { if(document.getElementById('list-'+c)) document.getElementById('list-'+c).innerHTML = ""; });
+
+        snap.forEach((child) => {
+            const v = child.val();
+            const target = document.getElementById('list-' + v.cat);
+            if(target) {
+                target.innerHTML += `<div class="item-row">
+                    <span>${v.name}</span>
+                    <button class="btn-buy ${v.sold?'sold':''}" ${v.sold?'':`onclick="openInvoice('${v.name}','${v.price}')"`}>
+                        ${v.sold?'مباع':v.price}
+                    </button>
+                </div>`;
+            }
+        });
+    });
+
+    function openInvoice(n, p) {
+        currentItem = { n, p };
+        document.getElementById('inv-desc').innerText = `${n} | ${p}`;
+        document.getElementById('invoice-modal').style.display = 'flex';
+    }
+
+    function closeInvoice() { document.getElementById('invoice-modal').style.display = 'none'; }
+
+    function sendOrder(plat) {
+        const user = document.getElementById('cust-user').value;
+        if(!user) return alert("اكتب يوزرك!");
+        const msg = `📦 طلب جديد:\nالمنتج: ${currentItem.n}\nالسعر: ${currentItem.p}\nالزبون: ${user}\nعبر: ${plat}`;
+        fetch(`https://api.telegram.org/bot${BOT_TKN}/sendMessage?chat_id=${MY_ID}&text=${encodeURIComponent(msg)}`);
+        
+        if(plat === 'تليجرام') window.location.href = "https://t.me/master3lii";
+        else window.location.href = "https://www.instagram.com/69vew/";
+    }
+
+    function playMedia() { 
+        document.getElementById('bgMusic').play().catch(()=>{}); 
+        document.getElementById('bgVideo').play().catch(()=>{}); 
+    }
+</script>
+</body>
+</html>

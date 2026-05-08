@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Ali Store Admin | لوحة التحكم الشاملة</title>
+    <style>
+        body { font-family: sans-serif; background: #0a0a0a; color: white; text-align: center; padding: 20px; }
+        .box { background: #1a1a1a; padding: 20px; border-radius: 20px; max-width: 500px; margin: auto; border: 1px solid #333; }
+        input, select { width: 90%; padding: 12px; margin: 10px 0; border-radius: 10px; border: 1px solid #444; background: #000; color: #fff; text-align: center; }
+        button { background: #00d2ff; color: black; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold; width: 90%; margin-top: 10px; }
+        .item { background: #222; margin: 10px 0; padding: 15px; border-radius: 15px; border-right: 5px solid #00d2ff; }
+        .tag { font-size: 10px; background: #444; padding: 2px 8px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>إدارة أقسام Ali Store ⚙️</h1>
+    <div class="box">
+        <select id="category">
+            <option value="insta">يوزرات انستقرام</option>
+            <option value="tiktok">يوزرات تيك توك</option>
+            <option value="onlyfans">حسابات أونلي فانز</option>
+            <option value="boost">رشق جميع المنصات</option>
+        </select>
+        <input type="text" id="name" placeholder="اسم اليوزر أو الخدمة">
+        <input type="text" id="price" placeholder="السعر (مثال: 15$)">
+        <button onclick="add()">إضافة للمتجر</button>
+    </div>
+
+    <div id="list" style="max-width:500px; margin: 30px auto;"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script>
+        const firebaseConfig = { apiKey: "AIzaSyDdDJkjd9WIMM4akReCzjdy6wbYkfitsvo", databaseURL: "https://ali-store-9b219-default-rtdb.firebaseio.com" };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        function add() {
+            const cat = document.getElementById('category').value;
+            const n = document.getElementById('name').value;
+            const p = document.getElementById('price').value;
+            if(n && p) {
+                db.ref('products').push({ cat: cat, name: n, price: p, sold: false });
+                alert("تمت الإضافة!");
+            }
+        }
+
+        db.ref('products').on('value', (snap) => {
+            const list = document.getElementById('list');
+            list.innerHTML = "<h3>المنتجات الحالية:</h3>";
+            snap.forEach((child) => {
+                const d = child.val();
+                list.innerHTML += `<div class="item">
+                    <span class="tag">${d.cat}</span><br>
+                    <b>${d.name}</b> - ${d.price} ${d.sold ? '🔴' : ''}
+                    <div style="margin-top:10px">
+                        <button style="width:auto; padding:5px; background:#ffcc00" onclick="db.ref('products').child('${child.key}').update({sold:!${d.sold}})">تغيير الحالة</button>
+                        <button style="width:auto; padding:5px; background:red; color:white" onclick="db.ref('products').child('${child.key}').remove()">حذف</button>
+                    </div>
+                </div>`;
+            });
+        });
+    </script>
+</body>
+</html>
